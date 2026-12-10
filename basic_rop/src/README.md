@@ -4,7 +4,7 @@
 
 ```text
 src/
-├─ bin/                 # 5 个原始题目二进制（从 F:\软件系统与安全\Rop 复制，未修改）
+├─ bin/                 # 题目二进制：5 个原始题目（未修改）+ ret2libc2 等价题（自建）
 │  ├─ ret2text
 │  ├─ ret2shellcode
 │  ├─ ret2syscall
@@ -17,6 +17,7 @@ src/
 │  ├─ ret2shellcode_bss_fail.py# 默认新内核下原 .bss 方案失败对照（仅取证）
 │  ├─ ret2syscall_exp.py
 │  ├─ ret2libc1_exp.py
+│  ├─ ret2libc2_exp.py          # 补充课堂题（自建等价题）
 │  ├─ ret2reg_exp.py
 │  └─ original/                # 原始题目脚本留档（ret2reg 原脚本含 /root/lzh/... 路径）
 ├─ probe/
@@ -53,6 +54,7 @@ python3 src/exp/ret2shellcode_literal_exp.py   # 原 .bss 方案（恢复数据�
 python3 src/exp/ret2shellcode_exp.py           # 可执行栈等价方案
 python3 src/exp/ret2syscall_exp.py
 python3 src/exp/ret2libc1_exp.py
+python3 src/exp/ret2libc2_exp.py
 python3 src/exp/ret2reg_exp.py
 ```
 
@@ -67,6 +69,7 @@ python3 src/exp/ret2reg_exp.py
 | ret2syscall | 112 (0x70) | `0x080bb196` / `0x0806eb90` / `0x08049421` / `/bin/sh=0x080be408` | ROP `execve("/bin/sh",0,0)` |
 | ret2libc1 | 112 (0x70) | `system@plt=0x08048460`，`"/bin/sh"=0x08048720` | `padding + system@plt + 4 + &"/bin/sh"` |
 | ret2reg | 524 (0x20c) | `call eax=0x0804901d` | argv[1]=shellcode+padding+call_eax |
+| ret2libc2 | 112 (0x70) | `gets@plt=0x08049050`、`system@plt=0x08049070`、`buf2=0x0804c060` | `padding + gets@plt + system@plt + buf2 + buf2`（先用 gets 写 /bin/sh 到 bss，再 system(buf2)） |
 
 ## ret2shellcode 说明（重要）
 
@@ -101,3 +104,14 @@ io = process(['./ret2reg', payload], cwd=BIN)
 ## 复现证据
 
 完整运行日志、checksec、反汇编、gdb 偏移验证等在 `../assets/`；逐条命令见 `../RUNBOOK.md`；给 lead 的说明见 `../notes.md`；报告正文见 `../section.md`。
+
+## ret2libc2（补充课堂题）说明
+
+原始实验包只提供了 ret2libc1 的二进制，没有 ret2libc2/ret2libc3。为补齐课堂 5 道指定题，本目录按课件对 ret2libc2 的描述
+（有 `system@plt`、但二进制内没有 `/bin/sh` 字符串）构造了**等价题** `src/ret2libc2_src/ret2libc2.c`：
+
+- 编译：`bash src/ret2libc2_src/build.sh`（32 位；`-m32 -fno-stack-protector -no-pie -fno-builtin`，并按本机 gcc 11 的栈对齐行为附加
+  `-mpreferred-stack-boundary=2`，恢复经典 `leave;ret` 尾声）；
+- 漏洞：`main` 中 `gets(buf)` 造成栈溢出（偏移 0x70），`secure()` 中调用 `system("echo ...")` 使 `system@plt` 存在；
+- 利用：`padding + gets@plt + system@plt + buf2 + buf2`，先用 `gets` 把 `/bin/sh` 写入 `.bss` 的 `buf2`，再由 `system(buf2)` 拿 shell；
+- 该题是按课堂描述构造的等价题，**不是**原始实验包中的既有二进制，正式报告 2.7 节已如实说明。

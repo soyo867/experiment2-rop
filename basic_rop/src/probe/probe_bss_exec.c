@@ -1,4 +1,4 @@
-﻿/* 32 位 LD_PRELOAD 探针：在程序启动前把 ret2shellcode 的 buf2 所在页改为可执行，
+/* 32 位 LD_PRELOAD 探针：在程序启动前把 ret2shellcode 的 buf2 所在页改为可执行，
    以恢复旧内核 READ_IMPLIES_EXEC 语义（新内核不再把可读数据页自动映射为可执行）。
    仅用于复现课程原 ret2shellcode 方案，不修改题目二进制。 */
 #include <stdio.h>

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 HITCON CTF 2016 level5 —— Ret2CSU (ret2__libc_csu_init) 完整利用脚本
