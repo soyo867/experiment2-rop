@@ -1,0 +1,2 @@
+pwntools>=4.10
+# 可选：LibcSearcher（本实验使用本机 libc 符号表计算偏移，未强依赖）
