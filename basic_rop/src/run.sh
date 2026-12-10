@@ -12,6 +12,11 @@ if [ ! -f src/probe/libprobe_gets.so ]; then
   echo "[build] gcc -m32 -shared -fPIC -O2 -o src/probe/libprobe_gets.so src/probe/probe_gets.c -ldl"
   gcc -m32 -shared -fPIC -O2 -o src/probe/libprobe_gets.so src/probe/probe_gets.c -ldl || exit 1
 fi
+# 原 .bss 方案复现需要把数据页恢复为可执行的 32 位探针
+if [ ! -f src/probe/libbss_exec.so ]; then
+  echo "[build] gcc -m32 -shared -fPIC -O2 -o src/probe/libbss_exec.so src/probe/probe_bss_exec.c"
+  gcc -m32 -shared -fPIC -O2 -o src/probe/libbss_exec.so src/probe/probe_bss_exec.c || exit 1
+fi
 
 run_one() {
   local name="$1"
@@ -26,5 +31,5 @@ run_one() {
 if [ "$#" -gt 0 ]; then
   for n in "$@"; do run_one "$n"; done
 else
-  for n in ret2text ret2shellcode ret2syscall ret2libc1 ret2reg; do run_one "$n"; done
+  for n in ret2text ret2shellcode ret2shellcode_literal ret2syscall ret2libc1 ret2reg; do run_one "$n"; done
 fi

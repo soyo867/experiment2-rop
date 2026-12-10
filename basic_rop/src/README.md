@@ -12,16 +12,19 @@ src/
 │  └─ ret2reg
 ├─ exp/                 # 最终 exp，可直接运行（路径相对脚本计算，无绝对路径）
 │  ├─ ret2text_exp.py
+│  ├─ ret2shellcode_literal_exp.py # 原 .bss 方案复现（LD_PRELOAD 恢复数据页可执行）
 │  ├─ ret2shellcode_exp.py     # 可执行栈等价方案（LD_PRELOAD 探针给栈地址）
-│  ├─ ret2shellcode_bss_fail.py# 原 .bss 方案失败对照（仅取证，不用于拿 shell）
+│  ├─ ret2shellcode_bss_fail.py# 默认新内核下原 .bss 方案失败对照（仅取证）
 │  ├─ ret2syscall_exp.py
 │  ├─ ret2libc1_exp.py
 │  ├─ ret2reg_exp.py
 │  └─ original/                # 原始题目脚本留档（ret2reg 原脚本含 /root/lzh/... 路径）
 ├─ probe/
 │  ├─ probe_gets.c             # 32 位 LD_PRELOAD 探针：拦截 gets 并打印缓冲区地址
-│  └─ libprobe_gets.so         # 已编译供直接使用（可用 RUNBOOK 中的 gcc 命令重建）
-├─ run.sh               # 一键复现 5 题，日志写入 ../assets/run_<题目>.log
+│  ├─ probe_bss_exec.c         # 32 位 LD_PRELOAD 探针：mprotect 恢复 buf2 页可执行
+│  ├─ libprobe_gets.so         # 已编译供直接使用（可用 RUNBOOK 中的 gcc 命令重建）
+│  └─ libbss_exec.so           # 已编译供直接使用
+├─ run.sh               # 一键复现全部题目，日志写入 ../assets/run_<题目>.log
 └─ README.md            # 本文件
 ```
 
@@ -37,7 +40,8 @@ src/
 ## 一键复现
 
 ```bash
-cd "/mnt/f/软件系统与安全/_exp2_work/2a_basic"
+# 在提交包中进入 basic_rop/src 目录（开发目录为 _exp2_work/2a_basic）
+cd 陶四能_202618015059011_ex2A_src/basic_rop
 bash src/run.sh
 ```
 
@@ -45,7 +49,8 @@ bash src/run.sh
 
 ```bash
 python3 src/exp/ret2text_exp.py
-python3 src/exp/ret2shellcode_exp.py
+python3 src/exp/ret2shellcode_literal_exp.py   # 原 .bss 方案（恢复数据页可执行语义）
+python3 src/exp/ret2shellcode_exp.py           # 可执行栈等价方案
 python3 src/exp/ret2syscall_exp.py
 python3 src/exp/ret2libc1_exp.py
 python3 src/exp/ret2reg_exp.py
@@ -58,23 +63,24 @@ python3 src/exp/ret2reg_exp.py
 | 题目 | 偏移 | 关键地址/gadget | exp 说明 |
 | --- | --- | --- | --- |
 | ret2text | 112 (0x70) | 返回地址 `0x0804863a`（`secure` 中 `system("/bin/sh")` 片段） | 直接返回到后门代码 |
-| ret2shellcode | 112 (0x70) | 栈上 buf（由探针给出） | 原 `.bss` 方案在新内核 NX 下不可用，见下 |
+| ret2shellcode | 112 (0x70) | `buf2=0x804a080`（.bss，恢复页可执行后）；或栈上 buf | 原 `.bss` 方案复现成功；另有可执行栈等价方案，见下 |
 | ret2syscall | 112 (0x70) | `0x080bb196` / `0x0806eb90` / `0x08049421` / `/bin/sh=0x080be408` | ROP `execve("/bin/sh",0,0)` |
 | ret2libc1 | 112 (0x70) | `system@plt=0x08048460`，`"/bin/sh"=0x08048720` | `padding + system@plt + 4 + &"/bin/sh"` |
 | ret2reg | 524 (0x20c) | `call eax=0x0804901d` | argv[1]=shellcode+padding+call_eax |
 
 ## ret2shellcode 说明（重要）
 
-原题思路是把 shellcode 写入 `.bss` 的 `buf2=0x804a080` 并跳转过去。本实验环境（内核 6.18 + NX）中该页为 `rw-p`，会 SIGSEGV（见 `../assets/gdb_ret2shellcode_bss_nx.log` 与 `../assets/run_ret2shellcode_bss_fail.log`）。因此最终 exp 使用**等价方案**：
+原题思路是把 shellcode 写入 `.bss` 的 `buf2=0x804a080` 并跳转执行。老教程能成功依赖的是旧内核的 `READ_IMPLIES_EXEC` 语义（可读数据页自动可执行）；本实验环境（内核 6.18 + NX）中该页默认是 `rw-p`，原方案会 SIGSEGV（见 `../assets/gdb_ret2shellcode_bss_nx.log` 与 `../assets/run_ret2shellcode_bss_fail.log`）。
 
-1. 题目二进制的 `GNU_STACK` 为 `RWE`，栈可执行（gdb 中 `[stack] rwxp`）；
-2. 把 shellcode 放在 `gets` 的栈缓冲区，返回地址改为该缓冲区地址；
-3. 栈地址受 ASLR 随机化，用 32 位 `LD_PRELOAD` 探针（`probe/probe_gets.c`）拦截 `gets()` 打印缓冲区真实地址——等价于原题“已知可写可执行缓冲区地址”的前提；
-4. 若缓冲区地址字节中含 `0x0a`（`gets` 会截断），exp 自动重开进程重试。
+本目录给出两种复现方式：
+
+1. **原方案复现（推荐，`ret2shellcode_literal_exp.py`）**：用 32 位 `LD_PRELOAD` 探针 `probe/probe_bss_exec.c` 在程序启动前对 `buf2` 所在页调用 `mprotect(PROT_READ|PROT_WRITE|PROT_EXEC)`，恢复旧内核“可读即可执行”的页语义。题目二进制与 payload 结构均不修改，原方案原样成功，日志见 `../assets/run_ret2shellcode_literal.log`。
+2. **等价方案（`ret2shellcode_exp.py`）**：题目二进制的 `GNU_STACK` 为 `RWE`（栈可执行），把 shellcode 放在 `gets` 的栈缓冲区、返回地址指向该缓冲区；栈地址由拦截 `gets` 的探针 `probe/probe_gets.c` 打印，等价于原题“已知可写可执行缓冲区地址”的前提。
 
 重建探针：
 
 ```bash
+gcc -m32 -shared -fPIC -O2 -o src/probe/libbss_exec.so  src/probe/probe_bss_exec.c
 gcc -m32 -shared -fPIC -O2 -o src/probe/libprobe_gets.so src/probe/probe_gets.c -ldl
 ```
 
