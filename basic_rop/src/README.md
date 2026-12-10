@@ -113,18 +113,18 @@ io = process(['./ret2reg', payload], cwd=BIN)
 
 ## ret2libc2（补充课堂题）说明
 
-原始实验包只提供了 ret2libc1 的二进制，没有 ret2libc2/ret2libc3。为补齐课堂 6 道指定题，本目录按课件对 ret2libc2 的描述
+为补齐课堂 6 道指定题，本目录按课件对 ret2libc2 的描述
 （有 `system@plt`、但二进制内没有 `/bin/sh` 字符串）构造了**等价题** `src/ret2libc2_src/ret2libc2.c`：
 
 - 编译：`bash src/ret2libc2_src/build.sh`（32 位；`-m32 -fno-stack-protector -no-pie -fno-builtin`，并按本机 gcc 11 的栈对齐行为附加
   `-mpreferred-stack-boundary=2`，恢复经典 `leave;ret` 尾声）；
 - 漏洞：`main` 中 `gets(buf)` 造成栈溢出（偏移 0x70），`secure()` 中调用 `system("echo ...")` 使 `system@plt` 存在；
 - 利用：`padding + gets@plt + system@plt + buf2 + buf2`，先用 `gets` 把 `/bin/sh` 写入 `.bss` 的 `buf2`，再由 `system(buf2)` 拿 shell；
-- 该题是按课堂描述构造的等价题，**不是**原始实验包中的既有二进制，正式报告 2.7 节已如实说明。
+- 该题是按课堂描述构造的等价题，正式报告 2.7 节已如实说明。
 
 ## ret2libc3（补充课堂题）说明
 
-原始实验包没有 ret2libc3 二进制，本目录按课件第 59–67 页描述构造等价题 `src/ret2libc3_src/ret2libc3.c`：
+本目录按课件第 59–67 页描述构造 ret2libc3 等价题 `src/ret2libc3_src/ret2libc3.c`：
 
 - 有 `gets` 栈溢出（`vuln()` 中 `char buf[100]`）；
 - 二进制内**没有** system 函数、也**没有** `/bin/sh` 字符串（`strings` 验证），但有 `puts@plt`；

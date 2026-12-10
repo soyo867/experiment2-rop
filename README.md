@@ -8,8 +8,8 @@
 basic_rop/          基础题 5 种题型（32 位 ELF）
   src/bin/          题目二进制：原始题目（未修改）+ ret2libc2/ret2libc3 等价题
   src/exp/          可复跑的 pwntools exp（含 ret2libc2/ret2libc3）+ 原始脚本留档
-  src/ret2libc2_src/ ret2libc2 等价题的源码与构建脚本（原包未提供该题二进制）
-  src/ret2libc3_src/ ret2libc3 等价题的源码、构建脚本与 offset 测量（原包未提供该题二进制）
+  src/ret2libc2_src/ ret2libc2 等价题的源码与构建脚本（按课件描述构造）
+  src/ret2libc3_src/ ret2libc3 等价题的源码、构建脚本与 offset 测量（按课件描述构造）
   src/probe/        ret2shellcode 两个 32 位 LD_PRELOAD 探针（源码 + 已编译 .so）
   src/run.sh        一键复现全部题目（退出码非 0 表示有失败项）
   scripts/          证据采集脚本（checksec/反汇编/gdb 偏移等）
@@ -18,7 +18,7 @@ ret2csu/            自选题 Ret2CSU（HITCON level5，64 位）
   src/level5        题目二进制
   src/level5.c      题目源码
   src/exp.py        三阶段利用脚本（write 泄露 -> 写 bss -> execve）
-  src/reference/    官方 exp 与旧脚本（旧报告原文不随包分发）
+  src/reference/    CTF-Wiki 官方 exp 参考脚本
   src/tools/        证据采集脚本（objdump/gdb/旧地址证伪/重建对比）
   RUNBOOK.md        复现手册
 advanced_srop/      高级 ROP 扩展练习：SROP（额外练习，第 4 章）

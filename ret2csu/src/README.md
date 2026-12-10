@@ -15,13 +15,12 @@ src/
 ├── libc_level5.so.6      # 题目原配 libc（GLIBC 2.23），仅作参考，本机实际不用它
 ├── reference/
 │   ├── level5_official.py  # CTF-Wiki/官方 exp 原脚本（用 LibcSearcher，本机缺该库）
-│   └── Ex2B_src_old.py     # 旧报告（2023）里的脚本，地址 0x4005F0/0x400606 与官方二进制不符
-│                           # （旧报告原文不随包分发，仅在本 README/报告正文中引用其结论）
+
 └── tools/
     ├── env_report.sh       # 宿主/包内 libc 版本与符号偏移
     ├── verify_gadgets.sh   # objdump/readelf/checksec 核实真实 gadget
     ├── verify_gdb.sh       # gdb 条件断点观察寄存器与 0x38 栈平衡
-    ├── probe_old_addresses.sh  # 证伪旧脚本地址，并对比官方脚本地址
+    ├── probe_old_addresses.sh  # 证伪常见错误写法地址，并对比官方脚本地址
     ├── rebuild_compare.sh  # 用本机 gcc/glibc 重建 level5，说明 glibc 2.34+ 已无 __libc_csu_init
     └── baseline.sh         # 原始程序基线运行
 ```

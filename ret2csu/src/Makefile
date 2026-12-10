@@ -12,7 +12,7 @@ help:
 	@echo '  make baseline 原始程序基线运行 -> assets/run_level5_baseline.log'
 	@echo '  make verify   objdump/readelf 核实 gadget -> assets/run_binary_recon.log'
 	@echo '  make gdb      gdb 断点观察 gadget 链 -> assets/run_gdb_gadgets.log'
-	@echo '  make old      旧脚本地址对比/证伪 -> assets/run_old_addr_crash.log'
+	@echo '  make old      常见错误地址核对 -> assets/run_old_addr_crash.log'
 	@echo '  make env      libc/环境信息 -> assets/run_libc_env.log'
 	@echo '  make rebuild  本机重建 level5 对比 -> assets/run_rebuild_compare.log'
 	@echo '  make all      依次执行 baseline/verify/gdb/old/run/repeat/env'

@@ -21,5 +21,5 @@ objdump -d -M intel --start-address=0x400600 --stop-address=0x400625 level5
 echo '===== main / vulnerable_function ====='
 objdump -d -M intel level5 | sed -n '/<vulnerable_function>:/,/^$/p'
 objdump -d -M intel level5 | sed -n '/<main>:/,/^$/p'
-echo '===== 旧脚本地址在真实二进制中的字节/指令（验证其不成立） ====='
+echo '===== 常见错误地址在真实二进制中的字节/指令（验证其不成立） ====='
 objdump -d -M intel --start-address=0x4005ec --stop-address=0x40060c level5

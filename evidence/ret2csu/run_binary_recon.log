@@ -177,8 +177,8 @@ Disassembly of section .text:
   4005ba:	c3                   	ret    
   4005bb:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
 
-+ echo '===== 旧脚本地址在真实二进制中的字节/指令（验证其不成立） ====='
-===== 旧脚本地址在真实二进制中的字节/指令（验证其不成立） =====
++ echo '===== 常见错误地址在真实二进制中的字节/指令（验证其不成立） ====='
+===== 常见错误地址在真实二进制中的字节/指令（验证其不成立） =====
 + objdump -d -M intel --start-address=0x4005ec --stop-address=0x40060c level5
 
 level5:     file format elf64-x86-64

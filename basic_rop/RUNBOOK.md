@@ -310,7 +310,7 @@ PWNED_LITERAL
 
 ## 十一、ret2libc2（补充课堂题，自建等价题）
 
-原始实验包没有 ret2libc2 二进制，本节按课件描述构造等价题（`src/ret2libc2_src/ret2libc2.c`）并复现。
+本节按课件描述构造 ret2libc2 等价题（`src/ret2libc2_src/ret2libc2.c`）并复现。
 题目特点：有 `gets` 溢出与 `system@plt`，但二进制内没有 `/bin/sh` 字符串。
 
 ```bash
@@ -340,7 +340,7 @@ PWNED_RET2LIBC2
 
 ## 十二、ret2libc3（补充课堂题，自建等价题）
 
-原始实验包没有 ret2libc3 二进制，本节按课件第 59–67 页描述构造等价题（`src/ret2libc3_src/ret2libc3.c`）并复现。
+本节按课件第 59–67 页描述构造 ret2libc3 等价题（`src/ret2libc3_src/ret2libc3.c`）并复现。
 题目特点：有 `gets` 溢出与 `puts@plt`，但二进制内既没有 `system`、也没有 `/bin/sh`。
 
 ```bash

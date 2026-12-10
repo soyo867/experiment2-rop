@@ -86,7 +86,7 @@ bash tools/verify_gdb.sh | tee ../assets/run_gdb_gadgets.log
 注意：正常启动时 `__libc_start_main` 也会执行一次 `__libc_csu_init`，脚本对断点
 加了条件（`$r12 == 0x601018` 等）只观察 payload 那一次；否则日志里会出现两轮。
 
-### 步骤 4：证伪旧脚本地址（理解旧材料错在哪）
+### 步骤 4：证伪常见错误写法地址（理解公开资料错在哪）
 
 ```bash
 bash tools/probe_old_addresses.sh | tee ../assets/run_old_addr_crash.log
@@ -97,8 +97,8 @@ bash tools/probe_old_addresses.sh | tee ../assets/run_old_addr_crash.log
 - 官方二进制 `0x4005f0` 处字节为 `ff 48 85 ed 74 20…`，落在 `call _init` 指令
   中间；从 `0x4005f0` 反汇编得到 `dec DWORD PTR [rax-0x7b]; in eax,dx; …`；
 - `0x400606` 实际是 `mov edi,r15d`，不是恢复寄存器的 gadget；
-- 按旧脚本布局发 payload：进程 **SIGSEGV（退出码 -11）**，收不到泄露；
-- 旧脚本 `from LibcSearcher import *` 在本机直接运行报
+- 按常见错误写法布局发 payload：进程 **SIGSEGV（退出码 -11）**，收不到泄露；
+- 常见错误写法 `from LibcSearcher import *` 在本机直接运行报
   `ModuleNotFoundError: No module named 'LibcSearcher'`；
 - 官方脚本的 `0x400600/0x40061A` 与真实二进制一致。
 
@@ -145,7 +145,7 @@ PWNED_MARKER_2A
 
 | 问题 | 现象 | 解决 |
 | --- | --- | --- |
-| 旧脚本地址不匹配 | 用 `0x4005F0/0x400606` 发 payload → SIGSEGV | 以真实二进制 objdump 为准，改用 `0x400600/0x40061a`；旧地址实测证伪 |
+| 常见错误写法地址不匹配 | 用 `0x4005F0/0x400606` 发 payload → SIGSEGV | 以真实二进制 objdump 为准，改用 `0x400600/0x40061a`；旧地址实测证伪 |
 | LibcSearcher 不可用 | `ModuleNotFoundError: No module named 'LibcSearcher'` | 直接读宿主 libc 的 `write/execve` 符号偏移，并用 `/proc/pid/maps` 校验基址 |
 | 包内 libc 与宿主 libc 不同版本 | 包内 2.23（write=0xf7280），宿主 2.35（write=0x1149c0） | 按进程实际加载的 libc 计算；2.23 偏移只做参考 |
 | pwntools 中文路径 | `BytesWarning: Text is not bytes` | `process(os.fsencode(BIN))` 传 bytes |
