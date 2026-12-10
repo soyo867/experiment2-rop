@@ -1,0 +1,201 @@
+$ bash tools/verify_gadgets.sh
++ file level5
+level5: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.32, BuildID[sha1]=45a4cee8f6bcc184507b3bea0f0c2e2d603650bd, not stripped
++ echo '===== checksec（pwntools） ====='
+===== checksec（pwntools） =====
++ python3 -
+[*] '/mnt/f/软件系统与安全/_exp2_work/2a_ret2csu/src/level5'
+    Arch:       amd64-64-little
+    RELRO:      Partial RELRO
+    Stack:      No canary found
+    NX:         NX enabled
+    PIE:        No PIE (0x400000)
+    Stripped:   No
+RELRO:      Partial RELRO
+Stack:      No canary found
+NX:         NX enabled
+PIE:        No PIE (0x400000)
+Stripped:   No
++ readelf -h level5
++ head -20
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x400470
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          6712 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         9
+  Size of section headers:           64 (bytes)
+  Number of section headers:         31
+  Section header string table index: 28
++ readelf -sW level5
++ grep -Ei ' main$|__libc_csu| write@| read@|_init'
+     1: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND write@GLIBC_2.2.5 (2)
+     2: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND read@GLIBC_2.2.5 (2)
+    36: 0000000000600e10     0 OBJECT  LOCAL  DEFAULT   19 __frame_dummy_init_array_entry
+    42: 0000000000600e18     0 NOTYPE  LOCAL  DEFAULT   19 __init_array_end
+    44: 0000000000600e10     0 NOTYPE  LOCAL  DEFAULT   19 __init_array_start
+    47: 0000000000400630     2 FUNC    GLOBAL DEFAULT   14 __libc_csu_fini
+    50: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND write@@GLIBC_2.2.5
+    54: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND read@@GLIBC_2.2.5
+    60: 00000000004005c0   101 FUNC    GLOBAL DEFAULT   14 __libc_csu_init
+    64: 0000000000400587    52 FUNC    GLOBAL DEFAULT   14 main
+    68: 0000000000400400     0 FUNC    GLOBAL DEFAULT   11 _init
++ readelf -rW level5
+
+Relocation section '.rela.dyn' at offset 0x3a0 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000600ff8  0000000400000006 R_X86_64_GLOB_DAT      0000000000000000 __gmon_start__ + 0
+
+Relocation section '.rela.plt' at offset 0x3b8 contains 3 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000601018  0000000100000007 R_X86_64_JUMP_SLOT     0000000000000000 write@GLIBC_2.2.5 + 0
+0000000000601020  0000000200000007 R_X86_64_JUMP_SLOT     0000000000000000 read@GLIBC_2.2.5 + 0
+0000000000601028  0000000300000007 R_X86_64_JUMP_SLOT     0000000000000000 __libc_start_main@GLIBC_2.2.5 + 0
++ readelf -SW level5
++ grep -E '\.(text|plt|got|got\.plt|bss|data)'
+  [10] .rela.plt         RELA            00000000004003b8 0003b8 000048 18  AI  5  24  8
+  [12] .plt              PROGBITS        0000000000400420 000420 000040 10  AX  0   0 16
+  [13] .plt.got          PROGBITS        0000000000400460 000460 000008 00  AX  0   0  8
+  [14] .text             PROGBITS        0000000000400470 000470 0001c2 00  AX  0   0 16
+  [23] .got              PROGBITS        0000000000600ff8 000ff8 000008 08  WA  0   0  8
+  [24] .got.plt          PROGBITS        0000000000601000 001000 000030 08  WA  0   0  8
+  [25] .data             PROGBITS        0000000000601030 001030 000010 00  WA  0   0  8
+  [26] .bss              NOBITS          0000000000601040 001040 000008 00  WA  0   0  1
++ echo '===== __libc_csu_init 完整反汇编 ====='
+===== __libc_csu_init 完整反汇编 =====
++ objdump -d -M intel level5
++ sed -n '/<__libc_csu_init>:/,/^$/p'
+00000000004005c0 <__libc_csu_init>:
+  4005c0:	41 57                	push   r15
+  4005c2:	41 56                	push   r14
+  4005c4:	41 89 ff             	mov    r15d,edi
+  4005c7:	41 55                	push   r13
+  4005c9:	41 54                	push   r12
+  4005cb:	4c 8d 25 3e 08 20 00 	lea    r12,[rip+0x20083e]        # 600e10 <__frame_dummy_init_array_entry>
+  4005d2:	55                   	push   rbp
+  4005d3:	48 8d 2d 3e 08 20 00 	lea    rbp,[rip+0x20083e]        # 600e18 <__do_global_dtors_aux_fini_array_entry>
+  4005da:	53                   	push   rbx
+  4005db:	49 89 f6             	mov    r14,rsi
+  4005de:	49 89 d5             	mov    r13,rdx
+  4005e1:	4c 29 e5             	sub    rbp,r12
+  4005e4:	48 83 ec 08          	sub    rsp,0x8
+  4005e8:	48 c1 fd 03          	sar    rbp,0x3
+  4005ec:	e8 0f fe ff ff       	call   400400 <_init>
+  4005f1:	48 85 ed             	test   rbp,rbp
+  4005f4:	74 20                	je     400616 <__libc_csu_init+0x56>
+  4005f6:	31 db                	xor    ebx,ebx
+  4005f8:	0f 1f 84 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+  4005ff:	00 
+  400600:	4c 89 ea             	mov    rdx,r13
+  400603:	4c 89 f6             	mov    rsi,r14
+  400606:	44 89 ff             	mov    edi,r15d
+  400609:	41 ff 14 dc          	call   QWORD PTR [r12+rbx*8]
+  40060d:	48 83 c3 01          	add    rbx,0x1
+  400611:	48 39 eb             	cmp    rbx,rbp
+  400614:	75 ea                	jne    400600 <__libc_csu_init+0x40>
+  400616:	48 83 c4 08          	add    rsp,0x8
+  40061a:	5b                   	pop    rbx
+  40061b:	5d                   	pop    rbp
+  40061c:	41 5c                	pop    r12
+  40061e:	41 5d                	pop    r13
+  400620:	41 5e                	pop    r14
+  400622:	41 5f                	pop    r15
+  400624:	c3                   	ret    
+  400625:	90                   	nop
+  400626:	66 2e 0f 1f 84 00 00 	cs nop WORD PTR [rax+rax*1+0x0]
+  40062d:	00 00 00 
+
++ echo '===== 两个 gadget 的逐条指令 ====='
+===== 两个 gadget 的逐条指令 =====
++ objdump -d -M intel --start-address=0x400600 --stop-address=0x400625 level5
+
+level5:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000400600 <__libc_csu_init+0x40>:
+  400600:	4c 89 ea             	mov    rdx,r13
+  400603:	4c 89 f6             	mov    rsi,r14
+  400606:	44 89 ff             	mov    edi,r15d
+  400609:	41 ff 14 dc          	call   QWORD PTR [r12+rbx*8]
+  40060d:	48 83 c3 01          	add    rbx,0x1
+  400611:	48 39 eb             	cmp    rbx,rbp
+  400614:	75 ea                	jne    400600 <__libc_csu_init+0x40>
+  400616:	48 83 c4 08          	add    rsp,0x8
+  40061a:	5b                   	pop    rbx
+  40061b:	5d                   	pop    rbp
+  40061c:	41 5c                	pop    r12
+  40061e:	41 5d                	pop    r13
+  400620:	41 5e                	pop    r14
+  400622:	41 5f                	pop    r15
+  400624:	c3                   	ret    
++ echo '===== main / vulnerable_function ====='
+===== main / vulnerable_function =====
++ objdump -d -M intel level5
++ sed -n '/<vulnerable_function>:/,/^$/p'
+0000000000400566 <vulnerable_function>:
+  400566:	55                   	push   rbp
+  400567:	48 89 e5             	mov    rbp,rsp
+  40056a:	48 83 c4 80          	add    rsp,0xffffffffffffff80
+  40056e:	48 8d 45 80          	lea    rax,[rbp-0x80]
+  400572:	ba 00 02 00 00       	mov    edx,0x200
+  400577:	48 89 c6             	mov    rsi,rax
+  40057a:	bf 00 00 00 00       	mov    edi,0x0
+  40057f:	e8 bc fe ff ff       	call   400440 <read@plt>
+  400584:	90                   	nop
+  400585:	c9                   	leave  
+  400586:	c3                   	ret    
+
++ objdump -d -M intel level5
++ sed -n '/<main>:/,/^$/p'
+0000000000400587 <main>:
+  400587:	55                   	push   rbp
+  400588:	48 89 e5             	mov    rbp,rsp
+  40058b:	48 83 ec 10          	sub    rsp,0x10
+  40058f:	89 7d fc             	mov    DWORD PTR [rbp-0x4],edi
+  400592:	48 89 75 f0          	mov    QWORD PTR [rbp-0x10],rsi
+  400596:	ba 0d 00 00 00       	mov    edx,0xd
+  40059b:	be 44 06 40 00       	mov    esi,0x400644
+  4005a0:	bf 01 00 00 00       	mov    edi,0x1
+  4005a5:	e8 86 fe ff ff       	call   400430 <write@plt>
+  4005aa:	b8 00 00 00 00       	mov    eax,0x0
+  4005af:	e8 b2 ff ff ff       	call   400566 <vulnerable_function>
+  4005b4:	b8 00 00 00 00       	mov    eax,0x0
+  4005b9:	c9                   	leave  
+  4005ba:	c3                   	ret    
+  4005bb:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+
++ echo '===== 旧脚本地址在真实二进制中的字节/指令（验证其不成立） ====='
+===== 旧脚本地址在真实二进制中的字节/指令（验证其不成立） =====
++ objdump -d -M intel --start-address=0x4005ec --stop-address=0x40060c level5
+
+level5:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000004005ec <__libc_csu_init+0x2c>:
+  4005ec:	e8 0f fe ff ff       	call   400400 <_init>
+  4005f1:	48 85 ed             	test   rbp,rbp
+  4005f4:	74 20                	je     400616 <__libc_csu_init+0x56>
+  4005f6:	31 db                	xor    ebx,ebx
+  4005f8:	0f 1f 84 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+  4005ff:	00 
+  400600:	4c 89 ea             	mov    rdx,r13
+  400603:	4c 89 f6             	mov    rsi,r14
+  400606:	44 89 ff             	mov    edi,r15d
+  400609:	41                   	rex.B
+  40060a:	ff                   	.byte 0xff
+  40060b:	14                   	.byte 0x14

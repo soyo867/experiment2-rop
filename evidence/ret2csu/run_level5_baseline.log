@@ -1,0 +1,7 @@
+$ ./level5 < /dev/null
+Hello, World
+[exit code: 0]
+
+$ echo -n "test" | ./level5
+Hello, World
+[exit code: 0]

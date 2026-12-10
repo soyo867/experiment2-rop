@@ -1,0 +1,32 @@
+$ bash tools/env_report.sh
+===== 宿主系统 / 内核 / glibc =====
+Linux Administrator 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+ldd (Ubuntu GLIBC 2.35-0ubuntu3.15) 2.35
+
+===== level5 的 ldd（实际加载宿主 libc） =====
+	linux-vdso.so.1 (0x00007a038a7a7000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007a038a400000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007a038a7a9000)
+
+===== 宿主 libc 路径与版本 =====
+/usr/lib/x86_64-linux-gnu/libc.so.6
+GNU C Library (Ubuntu GLIBC 2.35-0ubuntu3.15) stable release version 2.35.
+
+===== 包内 libc_level5.so.6 版本（HITCON 题目原配 libc 2.23，仅作参考） =====
+GNU C Library (Ubuntu GLIBC 2.23-0ubuntu9) stable release version 2.23, by Roland McGrath et al.
+
+===== 宿主 libc 关键符号偏移 =====
+   289: 0000000000114920   157 FUNC    GLOBAL DEFAULT   15 read@@GLIBC_2.2.5
+   409: 00000000001149c0   157 FUNC    WEAK   DEFAULT   15 write@@GLIBC_2.2.5
+  1481: 0000000000050d70    45 FUNC    WEAK   DEFAULT   15 system@@GLIBC_2.2.5
+  1975: 00000000000eb040    37 FUNC    WEAK   DEFAULT   15 execve@@GLIBC_2.2.5
+
+===== 包内 libc 关键符号偏移（若在 2.23 环境复现则用这些值） =====
+   891: 00000000000f7220    90 FUNC    WEAK   DEFAULT   13 read@@GLIBC_2.2.5
+  1351: 0000000000045390    45 FUNC    WEAK   DEFAULT   13 system@@GLIBC_2.2.5
+  1432: 00000000000cc770    33 FUNC    WEAK   DEFAULT   13 execve@@GLIBC_2.2.5
+  2159: 00000000000f7280    90 FUNC    WEAK   DEFAULT   13 write@@GLIBC_2.2.5
+
+===== pwntools / LibcSearcher 可用性 =====
+pwntools ok
+ModuleNotFoundError: No module named 'LibcSearcher'

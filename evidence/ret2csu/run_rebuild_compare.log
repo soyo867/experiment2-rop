@@ -1,0 +1,18 @@
+$ bash tools/rebuild_compare.sh
+===== 本机编译环境 =====
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+ldd (Ubuntu GLIBC 2.35-0ubuntu3.15) 2.35
+
+===== 本机重建产物中的 __libc_csu_init 符号 =====
+--- level5_rebuild_O0 ---
+(没有 __libc_csu_init / __libc_csu_fini 符号)
+--- level5_rebuild_O2 ---
+(没有 __libc_csu_init / __libc_csu_fini 符号)
+
+===== 官方 level5（HITCON 原版, glibc 2.23 编译）中的符号 =====
+0000000000400630 T __libc_csu_fini
+00000000004005c0 T __libc_csu_init
+
+===== 结论 =====
+glibc 2.34+ 的启动流程已不再需要静态链接的 __libc_csu_init，本机重建产物中该符号消失；
+因此 ret2csu 只适用于老二进制，且 gadget 地址必须以目标二进制反汇编为准。

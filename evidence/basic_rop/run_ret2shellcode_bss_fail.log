@@ -1,0 +1,12 @@
+$ python3 src/exp/ret2shellcode_bss_fail.py
+[*] 原题方案：shellcode + padding + p32(0x804a080)（buf2 在 .bss）
+[x] Starting local process '/mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/./ret2shellcode'
+[+] Starting local process '/mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/./ret2shellcode': pid 4389
+[x] Receiving all data
+[x] Receiving all data: 0B
+[x] Receiving all data: 41B
+[+] Receiving all data: Done (41B)
+[*] Process '/mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/./ret2shellcode' stopped with exit code -11 (SIGSEGV) (pid 4389)
+No system for you this time !!!
+bye bye ~[*] 进程退出状态 = -11（-11 即 SIGSEGV，说明 .bss 不可执行）
+[exit code: 0]

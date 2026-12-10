@@ -1,0 +1,136 @@
+##################### ret2syscall #####################
+--- symbols: main / vuln / secure / gets / system ---
+   836: 080a91e0   242 FUNC    LOCAL  DEFAULT    6 call_init.part.0
+   897: 080b85a0    75 FUNC    LOCAL  DEFAULT    6 call_dl_lookup
+   910: 080bacf0   197 FUNC    LOCAL  DEFAULT    6 _Unwind_RaiseException_Phase2
+   911: 080badc0   324 FUNC    LOCAL  DEFAULT    6 _Unwind_ForcedUnwind_Phase2
+   913: 080bb280     1 FUNC    LOCAL  DEFAULT    6 _Unwind_DebugHook
+  1032: 080bc880  1360 FUNC    LOCAL  DEFAULT    6 _Unwind_IteratePhdrCallback
+  1080: 0807c4f0    19 FUNC    WEAK   DEFAULT    6 secure_getenv
+  1093: 080bd140   467 FUNC    GLOBAL HIDDEN     6 _Unwind_Find_FDE
+  1107: 080bb100    20 FUNC    GLOBAL HIDDEN     6 _Unwind_GetIPInfo
+  1120: 080bd980   218 FUNC    GLOBAL DEFAULT    7 _nl_unload_domain
+  1124: 080bb0f0     8 FUNC    GLOBAL HIDDEN     6 _Unwind_GetIP
+  1136: 0804adf0  6031 FUNC    GLOBAL DEFAULT    6 _nl_load_domain
+  1192: 080bb570   192 FUNC    GLOBAL HIDDEN     6 _Unwind_Resume_or_Rethrow
+  1193: 08059c60   653 FUNC    GLOBAL DEFAULT    6 __calloc
+  1227: 080bb140     8 FUNC    GLOBAL HIDDEN     6 _Unwind_GetRegionStart
+  1245: 0804f650   357 FUNC    WEAK   DEFAULT    6 gets
+  1247: 080bb650   143 FUNC    GLOBAL HIDDEN     6 _Unwind_Backtrace
+  1300: 080bb080     8 FUNC    GLOBAL HIDDEN     6 _Unwind_GetCFA
+  1341: 08092020   108 FUNC    GLOBAL DEFAULT    6 rewinddir
+  1397: 0808c3e0    40 FUNC    GLOBAL DEFAULT    6 _IO_switch_to_main_wget_area
+  1405: 08070060    77 FUNC    GLOBAL DEFAULT    6 __libc_init_secure
+  1499: 0804ab80   620 FUNC    GLOBAL DEFAULT    6 _nl_find_domain
+  1518: 08059c60   653 FUNC    WEAK   DEFAULT    6 calloc
+  1597: 080bb4b0   182 FUNC    GLOBAL HIDDEN     6 _Unwind_Resume
+  1599: 080bb630    31 FUNC    GLOBAL HIDDEN     6 _Unwind_DeleteException
+  1688: 0804f650   357 FUNC    GLOBAL DEFAULT    6 _IO_gets
+  1751: 080bb290   361 FUNC    GLOBAL HIDDEN     6 _Unwind_RaiseException
+  1769: 08070250    14 FUNC    GLOBAL DEFAULT    6 __syscall_error
+  1787: 080bb120    12 FUNC    GLOBAL HIDDEN     6 _Unwind_SetIP
+  1810: 08048e24   126 FUNC    GLOBAL DEFAULT    6 main
+--- strings of interest ---
+  76408 /bin/sh
+  76410 This time, no system() and NO SHELLCODE!!!
+  77154 system bytes     = %10u
+  77491 <system type="current" size="%zu"/>
+  774b5 <system type="max" size="%zu"/>
+  785ac <system type="current" size="%zu"/>
+  785d0 <system type="max" size="%zu"/>
+  79ac8 /sys/devices/system/cpu/online
+  79b23 /sys/devices/system/cpu
+  7a03d WARNING: Unsupported flag value(s) of 0x%x in DT_FLAGS_1.
+  884bc s->_flags2 & 4
+  8a852 system search path
+  8af9c version == ((void *)0) || (flags & ~(DL_LOOKUP_ADD_DEPENDENCY | DL_LOOKUP_GSCOPE_LOCK)) == 0
+  8bd84 imap->l_type == lt_loaded && (imap->l_flags_1 & 0x00000008) == 0
+  90196 Interrupted system call
+  902f3 Too many open files in system
+  90368 Read-only file system
+  90bb0 Interrupted system call should be restarted
+  a2524 _flags2
+  a25ec shell
+--- main disasm ---
+
+ret2syscall:     file format elf32-i386
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+08048e24 <main>:
+ 8048e24:	55                   	push   ebp
+ 8048e25:	89 e5                	mov    ebp,esp
+ 8048e27:	83 e4 f0             	and    esp,0xfffffff0
+ 8048e2a:	83 c4 80             	add    esp,0xffffff80
+ 8048e2d:	a1 c0 a4 0e 08       	mov    eax,ds:0x80ea4c0
+ 8048e32:	c7 44 24 0c 00 00 00 	mov    DWORD PTR [esp+0xc],0x0
+ 8048e39:	00 
+ 8048e3a:	c7 44 24 08 02 00 00 	mov    DWORD PTR [esp+0x8],0x2
+ 8048e41:	00 
+ 8048e42:	c7 44 24 04 00 00 00 	mov    DWORD PTR [esp+0x4],0x0
+ 8048e49:	00 
+ 8048e4a:	89 04 24             	mov    DWORD PTR [esp],eax
+ 8048e4d:	e8 0e 6b 00 00       	call   804f960 <_IO_setvbuf>
+ 8048e52:	a1 c4 a4 0e 08       	mov    eax,ds:0x80ea4c4
+ 8048e57:	c7 44 24 0c 00 00 00 	mov    DWORD PTR [esp+0xc],0x0
+ 8048e5e:	00 
+ 8048e5f:	c7 44 24 08 01 00 00 	mov    DWORD PTR [esp+0x8],0x1
+ 8048e66:	00 
+ 8048e67:	c7 44 24 04 00 00 00 	mov    DWORD PTR [esp+0x4],0x0
+ 8048e6e:	00 
+ 8048e6f:	89 04 24             	mov    DWORD PTR [esp],eax
+ 8048e72:	e8 e9 6a 00 00       	call   804f960 <_IO_setvbuf>
+ 8048e77:	c7 04 24 10 e4 0b 08 	mov    DWORD PTR [esp],0x80be410
+ 8048e7e:	e8 5d 69 00 00       	call   804f7e0 <_IO_puts>
+ 8048e83:	c7 04 24 3b e4 0b 08 	mov    DWORD PTR [esp],0x80be43b
+ 8048e8a:	e8 51 69 00 00       	call   804f7e0 <_IO_puts>
+ 8048e8f:	8d 44 24 1c          	lea    eax,[esp+0x1c]
+ 8048e93:	89 04 24             	mov    DWORD PTR [esp],eax
+ 8048e96:	e8 b5 67 00 00       	call   804f650 <_IO_gets>
+ 8048e9b:	b8 00 00 00 00       	mov    eax,0x0
+ 8048ea0:	c9                   	leave  
+ 8048ea1:	c3                   	ret    
+
+Disassembly of section __libc_freeres_fn:
+
+Disassembly of section __libc_thread_freeres_fn:
+
+Disassembly of section .fini:
+--- vuln/secure disasm ---
+
+ret2syscall:     file format elf32-i386
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+Disassembly of section __libc_freeres_fn:
+
+Disassembly of section __libc_thread_freeres_fn:
+
+Disassembly of section .fini:
+
+ret2syscall:     file format elf32-i386
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+Disassembly of section __libc_freeres_fn:
+
+Disassembly of section __libc_thread_freeres_fn:
+
+Disassembly of section .fini:
+--- gets call sites ---
+
