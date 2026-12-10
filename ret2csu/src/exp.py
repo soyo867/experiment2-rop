@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 HITCON CTF 2016 level5 —— Ret2CSU (ret2__libc_csu_init) 完整利用脚本
@@ -158,7 +158,7 @@ def exploit_once(attempt):
     print(text, end='')
     print('---------------- shell 输出结束 ----------------')
 
-    ok = 'PWNED_MARKER_2A' in text and 'uid=0(root)' in text
+    ok = 'PWNED_MARKER_2A' in text and 'uid=' in text  # 不要求 root：任意用户拿到 shell 均算成功
     if ok:
         log.success('[结果] 成功拿到 shell, 泄露 write=%#x, libc_base=%#x, execve=%#x',
                     write_addr, libc_base, execve_addr)

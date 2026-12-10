@@ -1,5 +1,6 @@
-# Ret2CSU (HITCON level5) 实验复现 Makefile
+﻿# Ret2CSU (HITCON level5) 实验复现 Makefile
 # 环境: Ubuntu 22.04 / glibc 2.35 / gcc 11 / pwntools 4.15.1 / gdb
+$(shell mkdir -p ../assets)
 PYTHON ?= python3
 
 .PHONY: help run repeat baseline verify gdb old probe env rebuild all clean

@@ -55,15 +55,15 @@ Disassembly of section .text:
 ===== 2) 用旧脚本的地址发第一阶段 payload，观察结果 =====
 [*] payload 长度 = 0x110, 旧地址 = 0x400606 / 0x4005f0
 [x] Starting local process './level5'
-[+] Starting local process './level5': pid 5593
+[+] Starting local process './level5': pid 955
 [*] 期望泄露 8 字节 write 地址, 实际收到: b''
-[*] 进程退出状态: None  (负数表示被信号杀死: -11 = SIGSEGV)
-[*] Stopped process './level5' (pid 5593)
-[结论] 旧脚本的 0x4005F0/0x400606 不适用于官方 level5 二进制 -> 崩溃, 无泄露
+[*] Process './level5' stopped with exit code -11 (SIGSEGV) (pid 955)
+[*] 进程退出状态: -11  (负数表示被信号杀死: -11 = SIGSEGV; None 表示采集时进程仍在运行)
+[结论] 旧地址 0x4005F0/0x400606 不适用于官方 level5 二进制：进程收到 SIGSEGV 且无泄露。
 
 ===== 3) 旧脚本本身能否直接运行（依赖 LibcSearcher） =====
 Traceback (most recent call last):
-  File "/tmp/Ex2B_src_copy.py", line 2, in <module>
+  File "/tmp/tmp.UmgQv2zSqc/Ex2B_src_copy.py", line 2, in <module>
     from LibcSearcher import *
 ModuleNotFoundError: No module named 'LibcSearcher'
 [旧脚本运行退出码: 1]

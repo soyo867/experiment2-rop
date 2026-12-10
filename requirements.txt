@@ -1,2 +1,3 @@
-pwntools>=4.10
-# 可选：LibcSearcher（本实验使用本机 libc 符号表计算偏移，未强依赖）
+# 实测环境：Python 3.10 + pwntools 4.15.1（WSL Ubuntu 22.04 / glibc 2.35）
+pwntools==4.15.1
+# 本实验的 exp 不使用 LibcSearcher：libc 偏移直接读宿主 libc 符号表
