@@ -35,7 +35,7 @@ run_one() {
 if [ "$#" -gt 0 ]; then
   targets=("$@")
 else
-  targets=(ret2text ret2shellcode ret2shellcode_literal ret2syscall ret2libc1 ret2libc2 ret2reg)
+  targets=(ret2text ret2shellcode ret2shellcode_literal ret2syscall ret2libc1 ret2libc2 ret2libc3 ret2reg)
 fi
 
 fail=0

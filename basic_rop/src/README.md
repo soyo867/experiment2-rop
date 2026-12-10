@@ -4,11 +4,13 @@
 
 ```text
 src/
-├─ bin/                 # 题目二进制：5 个原始题目（未修改）+ ret2libc2 等价题（自建）
+├─ bin/                 # 题目二进制：5 个原始题目（未修改）+ ret2libc2/ret2libc3 等价题（自建）
 │  ├─ ret2text
 │  ├─ ret2shellcode
 │  ├─ ret2syscall
 │  ├─ ret2libc1
+│  ├─ ret2libc2              # 补充课堂题（自建等价题）
+│  ├─ ret2libc3              # 补充课堂题（自建等价题）
 │  └─ ret2reg
 ├─ exp/                 # 最终 exp，可直接运行（路径相对脚本计算，无绝对路径）
 │  ├─ ret2text_exp.py
@@ -18,8 +20,10 @@ src/
 │  ├─ ret2syscall_exp.py
 │  ├─ ret2libc1_exp.py
 │  ├─ ret2libc2_exp.py          # 补充课堂题（自建等价题）
+│  ├─ ret2libc3_exp.py          # 补充课堂题（自建等价题，puts 泄露 libc）
 │  ├─ ret2reg_exp.py
 │  └─ original/                # 原始题目脚本留档（ret2reg 原脚本含 /root/lzh/... 路径）
+├─ ret2libc3_src/        # ret2libc3 源码、构建脚本与 offset 测量
 ├─ probe/
 │  ├─ probe_gets.c             # 32 位 LD_PRELOAD 探针：拦截 gets 并打印缓冲区地址
 │  ├─ probe_bss_exec.c         # 32 位 LD_PRELOAD 探针：mprotect 恢复 buf2 页可执行
@@ -55,6 +59,7 @@ python3 src/exp/ret2shellcode_exp.py           # 可执行栈等价方案
 python3 src/exp/ret2syscall_exp.py
 python3 src/exp/ret2libc1_exp.py
 python3 src/exp/ret2libc2_exp.py
+python3 src/exp/ret2libc3_exp.py
 python3 src/exp/ret2reg_exp.py
 ```
 
@@ -70,6 +75,7 @@ python3 src/exp/ret2reg_exp.py
 | ret2libc1 | 112 (0x70) | `system@plt=0x08048460`，`"/bin/sh"=0x08048720` | `padding + system@plt + 4 + &"/bin/sh"` |
 | ret2reg | 524 (0x20c) | `call eax=0x0804901d` | argv[1]=shellcode+padding+call_eax |
 | ret2libc2 | 112 (0x70) | `gets@plt=0x08049050`、`system@plt=0x08049070`、`buf2=0x0804c060` | `padding + gets@plt + system@plt + buf2 + buf2`（先用 gets 写 /bin/sh 到 bss，再 system(buf2)） |
+| ret2libc3 | 108 (0x6c) | `puts@plt=0x08049060`、`puts@got=0x0804c014`、`main=0x08049215` | 第一次 `puts(puts_got)` 泄露 libc，第二次 `system(binsh)`（system/binsh 都来自 libc） |
 
 ## ret2shellcode 说明（重要）
 
@@ -107,7 +113,7 @@ io = process(['./ret2reg', payload], cwd=BIN)
 
 ## ret2libc2（补充课堂题）说明
 
-原始实验包只提供了 ret2libc1 的二进制，没有 ret2libc2/ret2libc3。为补齐课堂 5 道指定题，本目录按课件对 ret2libc2 的描述
+原始实验包只提供了 ret2libc1 的二进制，没有 ret2libc2/ret2libc3。为补齐课堂 6 道指定题，本目录按课件对 ret2libc2 的描述
 （有 `system@plt`、但二进制内没有 `/bin/sh` 字符串）构造了**等价题** `src/ret2libc2_src/ret2libc2.c`：
 
 - 编译：`bash src/ret2libc2_src/build.sh`（32 位；`-m32 -fno-stack-protector -no-pie -fno-builtin`，并按本机 gcc 11 的栈对齐行为附加
@@ -115,3 +121,12 @@ io = process(['./ret2reg', payload], cwd=BIN)
 - 漏洞：`main` 中 `gets(buf)` 造成栈溢出（偏移 0x70），`secure()` 中调用 `system("echo ...")` 使 `system@plt` 存在；
 - 利用：`padding + gets@plt + system@plt + buf2 + buf2`，先用 `gets` 把 `/bin/sh` 写入 `.bss` 的 `buf2`，再由 `system(buf2)` 拿 shell；
 - 该题是按课堂描述构造的等价题，**不是**原始实验包中的既有二进制，正式报告 2.7 节已如实说明。
+
+## ret2libc3（补充课堂题）说明
+
+原始实验包没有 ret2libc3 二进制，本目录按课件第 59–67 页描述构造等价题 `src/ret2libc3_src/ret2libc3.c`：
+
+- 有 `gets` 栈溢出（`vuln()` 中 `char buf[100]`）；
+- 二进制内**没有** system 函数、也**没有** `/bin/sh` 字符串（`strings` 验证），但有 `puts@plt`；
+- 利用分两次溢出：第一次 `puts(puts@got)` 泄露 puts 真实地址、返回 `main`；第二次返回 libc 中的 `system("/bin/sh")`；
+- 实测偏移 `0x6c (108)`；该题是按课件描述构造的等价题，正式报告 2.8 节已如实说明。

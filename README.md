@@ -6,9 +6,10 @@
 
 ```
 basic_rop/          基础题 5 种题型（32 位 ELF）
-  src/bin/          原始题目二进制（未修改）+ ret2libc2 等价题二进制
-  src/exp/          可复跑的 pwntools exp（含 ret2libc2）+ 原始脚本留档
+  src/bin/          题目二进制：原始题目（未修改）+ ret2libc2/ret2libc3 等价题
+  src/exp/          可复跑的 pwntools exp（含 ret2libc2/ret2libc3）+ 原始脚本留档
   src/ret2libc2_src/ ret2libc2 等价题的源码与构建脚本（原包未提供该题二进制）
+  src/ret2libc3_src/ ret2libc3 等价题的源码、构建脚本与 offset 测量（原包未提供该题二进制）
   src/probe/        ret2shellcode 两个 32 位 LD_PRELOAD 探针（源码 + 已编译 .so）
   src/run.sh        一键复现全部题目（退出码非 0 表示有失败项）
   scripts/          证据采集脚本（checksec/反汇编/gdb 偏移等）
