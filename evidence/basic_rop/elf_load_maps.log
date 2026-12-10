@@ -1,0 +1,145 @@
+$ bash scripts/collect_elf_load_maps.sh
+
+===== 1) 32 位 ret2text 的 ELF 头与程序头（LOAD / GNU_STACK / 动态段） =====
+  Class:                             ELF32
+  Type:                              EXEC (Executable file)
+  Machine:                           Intel 80386
+  Entry point address:               0x8048500
+
+
+Elf file type is EXEC (Executable file)
+Entry point 0x8048500
+There are 9 program headers, starting at offset 52
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  PHDR           0x000034 0x08048034 0x08048034 0x00120 0x00120 R E 0x4
+  INTERP         0x000154 0x08048154 0x08048154 0x00013 0x00013 R   0x1
+      [Requesting program interpreter: /lib/ld-linux.so.2]
+  LOAD           0x000000 0x08048000 0x08048000 0x008cc 0x008cc R E 0x1000
+  LOAD           0x000f08 0x08049f08 0x08049f08 0x00138 0x00160 RW  0x1000
+  DYNAMIC        0x000f14 0x08049f14 0x08049f14 0x000e8 0x000e8 RW  0x4
+  NOTE           0x000168 0x08048168 0x08048168 0x00044 0x00044 R   0x4
+  GNU_EH_FRAME   0x0007c8 0x080487c8 0x080487c8 0x00034 0x00034 R   0x4
+  GNU_STACK      0x000000 0x00000000 0x00000000 0x00000 0x00000 RW  0x10
+  GNU_RELRO      0x000f08 0x08049f08 0x08049f08 0x000f8 0x000f8 R   0x1
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .interp .note.ABI-tag .note.gnu.build-id .gnu.hash .dynsym .dynstr .gnu.version .gnu.version_r .rel.dyn .rel.plt .init .plt .text .fini .rodata .eh_frame_hdr .eh_frame 
+   03     .init_array .fini_array .jcr .dynamic .got .got.plt .data .bss 
+   04     .dynamic 
+   05     .note.ABI-tag .note.gnu.build-id 
+   06     .eh_frame_hdr 
+   07     
+   08     .init_array .fini_array .jcr .dynamic .got 
+
+===== 2) 32 位 ret2text 的节头（.text/.got.plt/.data/.bss） =====
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [10] .rel.plt          REL             080483c4 0003c4 000058 08   A  5  12  4
+  [12] .plt              PROGBITS        08048440 000440 0000c0 04  AX  0   0 16
+  [13] .text             PROGBITS        08048500 000500 000242 00  AX  0   0 16
+  [21] .dynamic          DYNAMIC         08049f14 000f14 0000e8 08  WA  6   0  4
+  [22] .got              PROGBITS        08049ffc 000ffc 000004 04  WA  0   0  4
+  [23] .got.plt          PROGBITS        0804a000 001000 000038 04  WA  0   0  4
+  [24] .data             PROGBITS        0804a038 001038 000008 00  WA  0   0  4
+  [25] .bss              NOBITS          0804a040 001040 000028 00  WA  0   0 32
+
+===== 3) 64 位 level5 的程序头与节头 =====
+  Class:                             ELF64
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Entry point address:               0x400470
+
+Elf file type is EXEC (Executable file)
+Entry point 0x400470
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000400040 0x0000000000400040 0x0001f8 0x0001f8 R E 0x8
+  INTERP         0x000238 0x0000000000400238 0x0000000000400238 0x00001c 0x00001c R   0x1
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x0007a4 0x0007a4 R E 0x200000
+  LOAD           0x000e10 0x0000000000600e10 0x0000000000600e10 0x000230 0x000238 RW  0x200000
+  DYNAMIC        0x000e28 0x0000000000600e28 0x0000000000600e28 0x0001d0 0x0001d0 RW  0x8
+  NOTE           0x000254 0x0000000000400254 0x0000000000400254 0x000044 0x000044 R   0x4
+  GNU_EH_FRAME   0x000654 0x0000000000400654 0x0000000000400654 0x00003c 0x00003c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x000e10 0x0000000000600e10 0x0000000000600e10 0x0001f0 0x0001f0 R   0x1
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .interp .note.ABI-tag .note.gnu.build-id .gnu.hash .dynsym .dynstr .gnu.version .gnu.version_r .rela.dyn .rela.plt .init .plt .plt.got .text .fini .rodata .eh_frame_hdr .eh_frame 
+   03     .init_array .fini_array .jcr .dynamic .got .got.plt .data .bss 
+   04     .dynamic 
+   05     .note.ABI-tag .note.gnu.build-id 
+   06     .eh_frame_hdr 
+   07     
+   08     .init_array .fini_array .jcr .dynamic .got 
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [10] .rela.plt         RELA            00000000004003b8 0003b8 000048 18  AI  5  24  8
+  [12] .plt              PROGBITS        0000000000400420 000420 000040 10  AX  0   0 16
+  [13] .plt.got          PROGBITS        0000000000400460 000460 000008 00  AX  0   0  8
+  [14] .text             PROGBITS        0000000000400470 000470 0001c2 00  AX  0   0 16
+  [22] .dynamic          DYNAMIC         0000000000600e28 000e28 0001d0 10  WA  6   0  8
+  [23] .got              PROGBITS        0000000000600ff8 000ff8 000008 08  WA  0   0  8
+  [24] .got.plt          PROGBITS        0000000000601000 001000 000030 08  WA  0   0  8
+  [25] .data             PROGBITS        0000000000601030 001030 000010 00  WA  0   0  8
+  [26] .bss              NOBITS          0000000000601040 001040 000008 00  WA  0   0  1
+
+===== 4) 运行 ret2text 时的进程虚拟内存布局（gdb break main + info proc mappings） =====
+（ASLR 开启，每次地址不同；示例为本次真实运行）
+Breakpoint 1 at 0x8048651: file ret2text.c, line 18.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at ret2text.c:18
+18	ret2text.c: No such file or directory.
+process 1019
+Mapped address spaces:
+
+	Start Addr   End Addr       Size     Offset  Perms   objfile
+	 0x8048000  0x8049000     0x1000        0x0  r-xp   /mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/ret2text
+	 0x8049000  0x804a000     0x1000        0x0  r--p   /mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/ret2text
+	 0x804a000  0x804b000     0x1000     0x1000  rw-p   /mnt/f/软件系统与安全/_exp2_work/2a_basic/src/bin/ret2text
+	0xf7d7d000 0xf7d9d000    0x20000        0x0  r--p   /usr/lib/i386-linux-gnu/libc.so.6
+	0xf7d9d000 0xf7f1f000   0x182000    0x20000  r-xp   /usr/lib/i386-linux-gnu/libc.so.6
+	0xf7f1f000 0xf7fa5000    0x86000   0x1a2000  r--p   /usr/lib/i386-linux-gnu/libc.so.6
+	0xf7fa5000 0xf7fa7000     0x2000   0x227000  r--p   /usr/lib/i386-linux-gnu/libc.so.6
+	0xf7fa7000 0xf7fa8000     0x1000   0x229000  rw-p   /usr/lib/i386-linux-gnu/libc.so.6
+	0xf7fa8000 0xf7fb2000     0xa000        0x0  rw-p   
+	0xf7fbc000 0xf7fbe000     0x2000        0x0  rw-p   
+	0xf7fbe000 0xf7fc2000     0x4000        0x0  r--p   [vvar]
+	0xf7fc2000 0xf7fc4000     0x2000        0x0  r--p   [vvar_vclock]
+	0xf7fc4000 0xf7fc6000     0x2000        0x0  r-xp   [vdso]
+	0xf7fc6000 0xf7fc7000     0x1000        0x0  r--p   /usr/lib/i386-linux-gnu/ld-linux.so.2
+	0xf7fc7000 0xf7fec000    0x25000     0x1000  r-xp   /usr/lib/i386-linux-gnu/ld-linux.so.2
+	0xf7fec000 0xf7ffb000     0xf000    0x26000  r--p   /usr/lib/i386-linux-gnu/ld-linux.so.2
+	0xf7ffb000 0xf7ffd000     0x2000    0x34000  r--p   /usr/lib/i386-linux-gnu/ld-linux.so.2
+	0xf7ffd000 0xf7ffe000     0x1000    0x36000  rw-p   /usr/lib/i386-linux-gnu/ld-linux.so.2
+	0xfffdd000 0xffffe000    0x21000        0x0  rw-p   [stack]
+eip            0x8048651           0x8048651 <main+9>
+esp            0xffffd130          0xffffd130
+ebp            0xffffd1b8          0xffffd1b8
+=> 0x8048651 <main+9>:	mov    eax,ds:0x804a060
+   0x8048656 <main+14>:	mov    DWORD PTR [esp+0xc],0x0
+   0x804865e <main+22>:	mov    DWORD PTR [esp+0x8],0x2
+   0x8048666 <main+30>:	mov    DWORD PTR [esp+0x4],0x0
+   0x804866e <main+38>:	mov    DWORD PTR [esp],eax
+   0x8048671 <main+41>:	call   0x80484d0 <setvbuf@plt>
+   0x8048676 <main+46>:	mov    eax,ds:0x804a040
+   0x804867b <main+51>:	mov    DWORD PTR [esp+0xc],0x0
+
+===== 5) 同一二进制在 libc 中的 system/write 装载位置（用于说明 GOT/PLT 与共享库映射） =====
+	linux-gate.so.1 (0xf7f4f000)
+	libc.so.6 => /lib/i386-linux-gnu/libc.so.6 (0xf7d08000)
+	/lib/ld-linux.so.2 (0xf7f51000)
+
+[说明] 32 位 ELF 的 LOAD 段：代码段 R E、数据段 RW；GNU_STACK=RWE 表示栈可执行；
+       /proc maps 中 [stack] 带 x 权限、共享库按 r--/r-x/r--/rw- 多段映射，
+       这就是 PIE/ASLR 与 ret2text/ret2libc 类利用需要区分"文件偏移/虚拟地址/运行时地址"的原因。

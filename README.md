@@ -20,9 +20,14 @@ ret2csu/            自选题 Ret2CSU（HITCON level5，64 位）
   src/reference/    官方 exp 与旧脚本（旧报告原文不随包分发）
   src/tools/        证据采集脚本（objdump/gdb/旧地址证伪/重建对比）
   RUNBOOK.md        复现手册
+advanced_srop/      高级 ROP 扩展练习：SROP（额外练习，第 4 章）
+  src/SROP/         srop.c、编译产物、build.sh
+  src/exp/          pwntools SROP exp 与取证脚本
+  RUNBOOK.md        复现手册
 evidence/
-  basic_rop/        基础题运行日志、checksec、反汇编、gdb 记录
+  basic_rop/        基础题运行日志、checksec、反汇编、gdb 记录、ELF 装载与虚拟内存证据
   ret2csu/          Ret2CSU 运行日志、反汇编、旧地址崩溃对照、gdb 记录
+  srop/             SROP 运行日志与 gdb 断点实证
 SECURITY.md         故意漏洞与运行隔离说明
 SHA256SUMS          题目二进制/参考 libc 的完整性清单
 verify_binaries.sh  按 SHA256SUMS 校验
